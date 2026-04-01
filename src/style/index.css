@@ -1,0 +1,7 @@
+@import './var.css';
+@import './reset.css';
+@import './src/components/VkCollapse/style.css';
+@import './src/components/Button/style.css';
+@import './src/components/Icon/style.css';
+@import './src/components/Tooltip/style.css';
+@import './src/components/Message/style.css';
