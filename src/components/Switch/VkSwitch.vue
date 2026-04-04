@@ -15,23 +15,16 @@ const emits = defineEmits<SwitchEmits>()
 const innerValue = ref(props.modelValue)
 const input = ref<HTMLInputElement>()
 // 现在是否激活开关
-const checked = computed(() => innerValue.value === props.activeValue)
+const checked = computed(() => innerValue.value)
 
 const switchValue = () => {
   if (props.disabled) return
   // 切换开关状态
   // 如果当前是激活状态，切换到不激活状态
   // 如果当前是不激活状态，切换到激活状态
-  const newValue = checked.value ? props.inactiveValue : props.activeValue
-  innerValue.value = newValue
-  console.log(
-    checked.value,
-    innerValue.value,
-    props.inactiveValue,
-    props.activeValue,
-  )
-  emits('update:modelValue', newValue)
-  emits('change', newValue)
+  innerValue.value = !innerValue.value
+  emits('update:modelValue', innerValue.value)
+  emits('change', innerValue.value)
 }
 
 // 初始化时，根据props.modelValue设置input的checked属性

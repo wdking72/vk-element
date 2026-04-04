@@ -13,6 +13,8 @@ const props = withDefaults(defineProps<InputProps>(), {
 const emits = defineEmits<InputEmits>()
 const attrs = useAttrs() // 获取父组件的属性
 const inputRef = ref() as Ref<HTMLInputElement>
+// 内部变量
+const innerValue = ref(props.modelValue)
 const passwordVisible = ref(false) // 密码是否可见
 const isFocused = ref(false) // 用来指示是否获得焦点
 const showCase = computed(
@@ -49,8 +51,7 @@ const handleBlur = (e: FocusEvent) => {
   emits('blur', e)
 }
 const NOOP = () => {} // 空函数，给阻止默认行为占位
-// 内部变量
-const innerValue = ref(props.modelValue)
+
 // 异步更新内部变量
 watch(
   () => props.modelValue,
