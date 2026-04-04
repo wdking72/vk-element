@@ -59,14 +59,23 @@ describe('VkInput', () => {
     expect(input.element.value).toBe('test')
 
     //  更新值
+    // setValue会触发Input的input事件， 以及change事件
     await input.setValue('update')
     expect(wrapper.props('modelValue')).toBe('update')
     expect(input.element.value).toBe('update')
+
+    console.log(wrapper.emitted())
+    expect(wrapper.emitted()).toHaveProperty('input')
+    expect(wrapper.emitted()).toHaveProperty('change')
+    const inputEvent = wrapper.emitted('input')
+    const changeEvent = wrapper.emitted('change')
+    expect(inputEvent![0]).toEqual(['update'])
+    expect(changeEvent![0]).toEqual(['update'])
     // v-model 异步更新
     await wrapper.setProps({ modelValue: 'prop update' })
     expect(input.element.value).toBe('prop update')
   })
-  it.only('支持点击清空Input', async () => {
+  it('支持点击清空Input', async () => {
     const wrapper = mount(VkInput, {
       props: {
         type: 'text',
@@ -81,6 +90,8 @@ describe('VkInput', () => {
     expect(wrapper.find('.vk-input__clear').exists()).toBeFalsy()
     const input = wrapper.get('input')
     await input.trigger('focus')
+    expect(wrapper.emitted()).toHaveProperty('focus')
+
     // 应该出现Icon
     expect(wrapper.find('.vk-input__clear').exists()).toBeTruthy()
     // 点击Icon
@@ -88,5 +99,41 @@ describe('VkInput', () => {
     // 应该清空Input
     // expect(wrapper.props('modelValue')).toBe('')
     expect(input.element.value).toBe('')
+    // 清空Input不仅触发clear， 还会触发Input和change
+    expect(wrapper.emitted()).toHaveProperty('clear')
+    expect(wrapper.emitted()).toHaveProperty('input')
+    expect(wrapper.emitted()).toHaveProperty('change')
+    const inputEvent = wrapper.emitted('input')
+    const changeEvent = wrapper.emitted('change')
+    expect(inputEvent![0]).toEqual([''])
+    expect(changeEvent![0]).toEqual([''])
+    // blur
+    await input.trigger('blur')
+    expect(wrapper.emitted()).toHaveProperty('blur')
+  })
+  it('支持切换密码显示', async () => {
+    const wrapper = mount(VkInput, {
+      props: {
+        type: 'text',
+        showPassword: true,
+        modelValue: '',
+      },
+      global: {
+        stubs: ['VkIcon'],
+      },
+    })
+    // 当输入框为空时， 不显示图标
+    expect(wrapper.find('.vk-input__password').exists()).toBeFalsy()
+    const input = wrapper.get('input')
+    expect(input.element.type).toBe('password')
+    // 出现Icon区域， 并且Icon 为特点的图标
+    await input.setValue('123')
+    const eyeIcon = wrapper.find('.vk-input__password')
+    expect(eyeIcon.exists()).toBeTruthy() // 出现图标
+    expect(eyeIcon.attributes('icon')).toBe('eye-slash') // 闭眼图标
+    // 点击值切换Input类型， 更换Icon图标
+    await eyeIcon.trigger('click')
+    expect(wrapper.get('input').element.type).toBe('text')
+    expect(wrapper.find('.vk-input__password').attributes('icon')).toBe('eye') // 开眼图标
   })
 })

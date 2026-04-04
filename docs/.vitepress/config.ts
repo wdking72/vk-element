@@ -39,7 +39,11 @@ export default defineConfig({
       },
       {
         text: '基础组件',
-        items: [{ text: 'Button 按钮组件', link: '/components/button.md' }],
+        items: [
+          { text: 'Button 按钮组件', link: '/components/button.md' },
+          { text: 'Input 输入框组件', link: '/components/input.md' },
+          { text: 'Switch 开关组件', link: '/components/switch.md' },
+        ],
       },
     ],
 

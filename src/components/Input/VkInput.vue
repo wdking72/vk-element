@@ -1,33 +1,54 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import type { Ref } from 'vue'
+import { ref, watch, computed, useAttrs, nextTick } from 'vue'
 import type { InputEmits, InputProps } from './type'
 import VkIcon from '../Icon/VkIcon.vue'
+defineOptions({
+  inheritAttrs: false, // 不继承父组件的属性
+})
 const props = withDefaults(defineProps<InputProps>(), {
   type: 'text', // 初始输入框类型
+  autocomplete: 'off',
 })
 const emits = defineEmits<InputEmits>()
-
+const attrs = useAttrs() // 获取父组件的属性
+const inputRef = ref() as Ref<HTMLInputElement>
+const passwordVisible = ref(false) // 密码是否可见
 const isFocused = ref(false) // 用来指示是否获得焦点
 const showCase = computed(
   () =>
     props.clearable && isFocused.value && !props.disabled && !!innerValue.value,
 )
-// 处理是否获得焦点
-const handleFocus = () => {
-  isFocused.value = true
-}
-const handleBlur = () => {
-  isFocused.value = false
-}
+
 // 处理一键清空
 const clear = () => {
   innerValue.value = ''
   emits('update:modelValue', '')
+  emits('clear')
+  emits('input', '')
+  emits('change', '')
 }
-
+const keepFocus = async () => {
+  await nextTick()
+  inputRef.value.focus()
+}
 const handleInput = () => {
   emits('update:modelValue', innerValue.value)
+  emits('input', innerValue.value)
 }
+const handleChange = () => {
+  emits('change', innerValue.value)
+}
+// 处理是否获得焦点
+const handleFocus = (e: FocusEvent) => {
+  isFocused.value = true
+  emits('focus', e)
+}
+const handleBlur = (e: FocusEvent) => {
+  isFocused.value = false
+  emits('blur', e)
+}
+const NOOP = () => {} // 空函数，给阻止默认行为占位
 // 内部变量
 const innerValue = ref(props.modelValue)
 // 异步更新内部变量
@@ -37,6 +58,17 @@ watch(
     innerValue.value = newVal
   },
 )
+// 显示密码的图标
+const showPasswordArea = computed(
+  () => !props.disabled && !!innerValue.value && props.showPassword,
+)
+const togglePasswordVisible = () => {
+  passwordVisible.value = !passwordVisible.value
+}
+// 将inputRef暴露给父组件使用
+defineExpose({
+  ref: inputRef,
+})
 </script>
 
 <template>
@@ -67,23 +99,48 @@ watch(
           <slot name="prefix"></slot>
         </span>
         <input
+          ref="inputRef"
+          v-bind="attrs"
           v-model="innerValue"
           class="vk-input__inner"
-          :type="type"
+          :type="showPassword ? (passwordVisible ? 'text' : 'password') : type"
           :disabled="disabled"
           @input="handleInput"
           @focus="handleFocus"
           @blur="handleBlur"
+          @change="handleChange"
+          :placeholder="placeholder"
+          :readonly="readonly"
+          :autocomplete="autocomplete"
+          :autofocus="autofocus"
+          :form="form"
         />
         <!-- suffix -->
-        <span v-if="$slots.suffix || showCase" class="vk-input__suffix">
+        <span
+          v-if="$slots.suffix || showCase || showPasswordArea"
+          class="vk-input__suffix"
+          @click="keepFocus"
+        >
           <!-- suffix slot -->
           <slot name="suffix"></slot>
           <vk-icon
             v-if="showCase"
-            icon="xMark"
+            icon="xmark"
             class="vk-input__clear"
             @click="clear"
+            @mousedown.prevent="NOOP"
+          />
+          <vk-icon
+            v-if="showPasswordArea && passwordVisible"
+            icon="eye"
+            class="vk-input__password"
+            @click="togglePasswordVisible"
+          />
+          <vk-icon
+            v-if="showPasswordArea && !passwordVisible"
+            icon="eye-slash"
+            class="vk-input__password"
+            @click="togglePasswordVisible"
           />
         </span>
       </div>
@@ -96,6 +153,8 @@ watch(
     <!-- textarea -->
     <template v-else>
       <input
+        ref="inputRef"
+        v-bind="attrs"
         v-model="innerValue"
         type="textarea"
         class="vk-textarea__wrapper"
@@ -103,6 +162,12 @@ watch(
         @input="handleInput"
         @focus="handleFocus"
         @blur="handleBlur"
+        @change="handleChange"
+        :placeholder="placeholder"
+        :readonly="readonly"
+        :autocomplete="autocomplete"
+        :autofocus="autofocus"
+        :form="form"
       />
     </template>
   </div>
