@@ -39,7 +39,7 @@ const toggleDropdown = () => {
     :class="{ 'is-disabled': disabled }"
     @click="toggleDropdown"
   >
-    <VkTooltip placement="bottom" manual>
+    <VkTooltip ref="tooltipRef" placement="bottom" manual>
       <VkInput
         v-model="innerValue"
         :disabled="disabled"
