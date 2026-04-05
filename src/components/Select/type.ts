@@ -13,7 +13,11 @@ export interface SelectProps {
   placeholder: string
   disabled?: boolean
 }
-
+// 用于记录下拉菜单的状态
+export interface SelectState {
+  inputValue: string
+  selectOption: SelectOption | null
+}
 export interface SelectEmits {
   (e: 'update:modelValue', value: string): void
   (e: 'change', value: string): void

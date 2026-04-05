@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import type { SelectEmits, SelectProps, SelectOption } from './type'
+import { ref, computed, onMounted, watch, reactive } from 'vue'
+import type {
+  SelectEmits,
+  SelectProps,
+  SelectOption,
+  SelectState,
+} from './type'
 import type { TooltipExpose } from '../Tooltip/type'
 import VkInput from '../Input/VkInput.vue'
 import VkTooltip from '../Tooltip/VkTooltip.vue'
@@ -9,7 +14,6 @@ defineOptions({
 })
 const props = defineProps<SelectProps>()
 const emits = defineEmits<SelectEmits>()
-const innerValue = ref()
 const tooltipRef = ref<TooltipExpose>() // 获取tooltip实例
 const isDropDownShow = ref(false) // 下拉菜单是否显示
 const controlDropdown = (show: boolean) => {
@@ -37,14 +41,19 @@ const findOption = (value: string) => {
   return option ? option : null // 如果找到匹配项，返回匹配项；否则返回null
 }
 const initalOption = findOption(props.modelValue) // 查找匹配项
-// 如果找到匹配项，将匹配项的label赋值给innerValue
-// 如果没有找到匹配项，将空字符串赋值给innerValue
-innerValue.value = initalOption ? initalOption.lable : ''
+
+// 记录下拉菜单的状态
+const states = reactive<SelectState>({
+  // 如果找到匹配项，将匹配项的label赋值给inputValue ，否则将空字符串赋值给inputValue
+  inputValue: initalOption ? initalOption.lable : '',
+  selectOption: initalOption,
+})
 // 点击选项的行为
 const itemSelect = (e: SelectOption) => {
   if (e.disabled) return // 禁用状态下不处理
   // 点击选项后，将选项的value赋值给modelValue
-  innerValue.value = e.lable // 更新innerValue
+  states.inputValue = e.lable // 更新inputValue
+  states.selectOption = e // 更新selectOption
   emits('update:modelValue', e.value)
   // 触发change事件
   emits('change', e.value)
@@ -61,7 +70,7 @@ const itemSelect = (e: SelectOption) => {
   >
     <VkTooltip ref="tooltipRef" placement="bottom" manual>
       <VkInput
-        v-model="innerValue"
+        v-model="states.inputValue"
         :disabled="disabled"
         :placeholder="placeholder"
       />
@@ -71,10 +80,16 @@ const itemSelect = (e: SelectOption) => {
             <li
               @click.stop="itemSelect(item)"
               class="vk-select__menu-item"
-              :class="{ 'is-disabled': item.disabled }"
+              :class="{
+                'is-disabled': item.disabled,
+                'is-selected': states.selectOption?.value === item.value,
+              }"
               :id="`select-item-${item.value}`"
             >
               {{ item.lable }}
+              <span v-if="states.selectOption?.value === item.value"
+                >selectsd</span
+              >
             </li>
           </template>
         </ul>
