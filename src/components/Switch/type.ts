@@ -1,18 +1,18 @@
-// export type switchValueType = boolean | number | string
+export type switchValueType = boolean | number | string
 
 export interface SwitchProps {
-  modelValue: boolean
+  modelValue: switchValueType
   disabled?: boolean
   activeText?: string
   inactiveText?: string
-  activeValue?: boolean // 开关激活时的值
-  inactiveValue?: boolean // 开关不激活时的值
+  activeValue?: switchValueType // 开关激活时的值
+  inactiveValue?: switchValueType // 开关不激活时的值
   name?: string
   id?: string
   size?: 'small' | 'large'
 }
 
 export interface SwitchEmits {
-  (e: 'change', value: boolean): void
-  (e: 'update:modelValue', value: boolean): void
+  (e: 'change', value: switchValueType): void
+  (e: 'update:modelValue', value: switchValueType): void
 }

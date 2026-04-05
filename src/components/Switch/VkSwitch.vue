@@ -1,36 +1,56 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import type { SwitchEmits, SwitchProps } from './type'
+import type { SwitchEmits } from './type'
 
 defineOptions({
   name: 'VkSwitch',
   inheritAttrs: false, // 不继承父组件的属性
 })
-const props = withDefaults(defineProps<SwitchProps>(), {
-  activeValue: true,
-  inactiveValue: false,
+// 直接定义 props，不使用类型导入
+const props = defineProps({
+  modelValue: {
+    type: [Boolean, String, Number],
+    required: true,
+  },
+  disabled: Boolean,
+  activeText: String,
+  inactiveText: String,
+  activeValue: {
+    type: [Boolean, String, Number],
+    default: true,
+  },
+  inactiveValue: {
+    type: [Boolean, String, Number],
+    default: false,
+  },
+  name: String,
+  id: String,
+  size: String,
 })
 const emits = defineEmits<SwitchEmits>()
 
 const innerValue = ref(props.modelValue)
 const input = ref<HTMLInputElement>()
-// 现在是否激活开关
-const checked = computed(() => innerValue.value)
+
+// 计算是否激活
+const checked = computed(() => innerValue.value === props.activeValue)
 
 const switchValue = () => {
   if (props.disabled) return
+
+  // 切换值
+  const newValue = checked.value ? props.inactiveValue : props.activeValue
+
   // 切换开关状态
   // 如果当前是激活状态，切换到不激活状态
   // 如果当前是不激活状态，切换到激活状态
-  innerValue.value = !innerValue.value
-  emits('update:modelValue', innerValue.value)
-  emits('change', innerValue.value)
+  innerValue.value = newValue
+  emits('update:modelValue', newValue)
+  emits('change', newValue)
 }
 
 // 初始化时，根据props.modelValue设置input的checked属性
 onMounted(() => {
-  console.log(props.inactiveValue, props.activeValue)
-
   input.value!.checked = checked.value
 })
 // 监听checked变化，更新input的checked属性
@@ -66,6 +86,14 @@ watch(
       @keydown.enter="switchValue"
     />
     <div class="vk-switch__core">
+      <div class="vk-switch__core-inner">
+        <span
+          class="vk-switch__core-inner-text"
+          v-if="activeText || inactiveText"
+        >
+          {{ checked ? activeText : inactiveText }}
+        </span>
+      </div>
       <div class="vk-switch__core-action"></div>
     </div>
   </div>

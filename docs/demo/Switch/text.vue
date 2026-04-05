@@ -5,5 +5,5 @@ import VkSwitch from '@/components/Switch/VkSwitch.vue'
 const checked = ref(false)
 </script>
 <template>
-  <VkSwitch v-model="checked" active-text="开启" inactive-text="关闭" />
+  <VkSwitch v-model="checked" active-text="ON" inactive-text="OFF" />
 </template>
