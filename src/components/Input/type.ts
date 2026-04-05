@@ -1,5 +1,5 @@
 export interface InputProps {
-  type: string
+  type?: string
   modelValue: string
   size?: 'large' | 'small'
   disabled?: boolean // 是否禁用
@@ -20,4 +20,7 @@ export interface InputEmits {
   (e: 'focus', value: FocusEvent): void // 获得焦点时触发
   (e: 'blur', value: FocusEvent): void // 失去焦点时触发
   (e: 'clear'): void //自定义事件
+}
+export interface InputInstance {
+  ref: HTMLInputElement | HTMLTextAreaElement
 }

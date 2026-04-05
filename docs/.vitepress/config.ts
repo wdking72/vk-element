@@ -43,6 +43,7 @@ export default defineConfig({
           { text: 'Button 按钮组件', link: '/components/button.md' },
           { text: 'Input 输入框组件', link: '/components/input.md' },
           { text: 'Switch 开关组件', link: '/components/switch.md' },
+          { text: 'Select 选择器组件', link: '/components/select.md' },
         ],
       },
     ],
