@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import type { SelectEmits, SelectProps } from './type'
+import type { SelectEmits, SelectProps, SelectOption } from './type'
 import type { TooltipExpose } from '../Tooltip/type'
 import VkInput from '../Input/VkInput.vue'
 import VkTooltip from '../Tooltip/VkTooltip.vue'
@@ -31,6 +31,26 @@ const toggleDropdown = () => {
     controlDropdown(true)
   }
 }
+// 通过传入的modelValue匹配Option
+const findOption = (value: string) => {
+  const option = props.options.find((option) => option.value === value)
+  return option ? option : null // 如果找到匹配项，返回匹配项；否则返回null
+}
+const initalOption = findOption(props.modelValue) // 查找匹配项
+// 如果找到匹配项，将匹配项的label赋值给innerValue
+// 如果没有找到匹配项，将空字符串赋值给innerValue
+innerValue.value = initalOption ? initalOption.lable : ''
+// 点击选项的行为
+const itemSelect = (e: SelectOption) => {
+  if (e.disabled) return // 禁用状态下不处理
+  // 点击选项后，将选项的value赋值给modelValue
+  innerValue.value = e.lable // 更新innerValue
+  emits('update:modelValue', e.value)
+  // 触发change事件
+  emits('change', e.value)
+  // 关闭下拉菜单
+  controlDropdown(false)
+}
 </script>
 
 <template>
@@ -49,6 +69,7 @@ const toggleDropdown = () => {
         <ul class="vk-select__menu">
           <template v-for="(item, index) in options" :key="index">
             <li
+              @click.stop="itemSelect(item)"
               class="vk-select__menu-item"
               :class="{ 'is-disabled': item.disabled }"
               :id="`select-item-${item.value}`"

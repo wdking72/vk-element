@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import VkSelect from '@/components/Select/VkSelect.vue'
-const value = ref('')
+const value = ref('2')
 const options = ref([
   {
     lable: '选项1',
@@ -19,4 +19,5 @@ const options = ref([
 </script>
 <template>
   <VkSelect v-model="value" :options="options" placeholder="请选择" />
+  {{ value }}
 </template>
