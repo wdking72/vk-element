@@ -14,6 +14,7 @@ const options = ref([
   {
     lable: '选项3',
     value: '3',
+    disabled: true,
   },
 ])
 </script>

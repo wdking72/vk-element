@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, type Ref } from 'vue'
 
-export const useClicjOutside = (
+export const useClickOutside = (
   elment: Ref<undefined | HTMLElement>,
   callback: (e: MouseEvent) => void,
 ) => {

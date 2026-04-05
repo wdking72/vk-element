@@ -12,6 +12,7 @@ export interface TooltipProps {
 
 export type TooltipEmits = {
   (e: 'visible-change', value: boolean): void
+  (e: 'click-outside', value: boolean): void
 }
 export interface TooltipExpose {
   open: () => void

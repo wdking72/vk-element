@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, reactive } from 'vue'
+import VkIcon from '../Icon/VkIcon.vue'
+import type { InputInstance } from '../Input/type'
 import type {
   SelectEmits,
   SelectProps,
@@ -14,6 +16,7 @@ defineOptions({
 })
 const props = defineProps<SelectProps>()
 const emits = defineEmits<SelectEmits>()
+const inputRef = ref<InputInstance>() // 获取input实例
 const tooltipRef = ref<TooltipExpose>() // 获取tooltip实例
 const isDropDownShow = ref(false) // 下拉菜单是否显示
 const controlDropdown = (show: boolean) => {
@@ -59,6 +62,27 @@ const itemSelect = (e: SelectOption) => {
   emits('change', e.value)
   // 关闭下拉菜单
   controlDropdown(false)
+  inputRef.value?.ref.focus() // 聚焦input框
+}
+// 下拉菜单的宽度自适应
+const popperOptions: any = {
+  modifiers: [
+    {
+      name: 'offset',
+      options: {
+        offset: [0, 9],
+      },
+    },
+    {
+      name: 'sameWidth',
+      enabled: true,
+      fn: ({ state }: { state: any }) => {
+        state.styles.popper.width = `${state.rects.reference.width}px`
+      },
+      phase: 'beforeWrite',
+      requires: ['computeStyles'],
+    },
+  ],
 }
 </script>
 
@@ -68,12 +92,28 @@ const itemSelect = (e: SelectOption) => {
     :class="{ 'is-disabled': disabled }"
     @click="toggleDropdown"
   >
-    <VkTooltip ref="tooltipRef" placement="bottom" manual>
+    <VkTooltip
+      :popper-options="popperOptions"
+      ref="tooltipRef"
+      placement="bottom"
+      manual
+      @click-outside="controlDropdown(false)"
+    >
       <VkInput
+        ref="inputRef"
         v-model="states.inputValue"
         :disabled="disabled"
         :placeholder="placeholder"
-      />
+        readonly
+      >
+        <template #suffix>
+          <VkIcon
+            icon="angle-down"
+            class="header-angle"
+            :class="{ 'is-active': isDropDownShow }"
+          />
+        </template>
+      </VkInput>
       <template #content>
         <ul class="vk-select__menu">
           <template v-for="(item, index) in options" :key="index">
@@ -87,9 +127,6 @@ const itemSelect = (e: SelectOption) => {
               :id="`select-item-${item.value}`"
             >
               {{ item.lable }}
-              <span v-if="states.selectOption?.value === item.value"
-                >selectsd</span
-              >
             </li>
           </template>
         </ul>

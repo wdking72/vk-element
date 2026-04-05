@@ -36,10 +36,13 @@ const isOpen = ref(false)
 let event: Record<string, () => void> = reactive({})
 let outerEvent: Record<string, () => void> = reactive({})
 const HTMLref = ref<HTMLElement | undefined>(undefined)
-import { useClicjOutside } from '@/hooks/useClickOutside'
-useClicjOutside(HTMLref, () => {
+import { useClickOutside } from '@/hooks/useClickOutside'
+useClickOutside(HTMLref, () => {
   if (props.trigger === 'click' && isOpen.value && !props.manual) {
     close()
+  }
+  if (isOpen.value) {
+    emit('click-outside', true)
   }
 })
 
