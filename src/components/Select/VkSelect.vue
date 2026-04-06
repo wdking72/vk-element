@@ -11,6 +11,7 @@ import type {
 import type { TooltipExpose } from '../Tooltip/type'
 import VkInput from '../Input/VkInput.vue'
 import VkTooltip from '../Tooltip/VkTooltip.vue'
+import RenderVNode from '../common/RenderVNode'
 defineOptions({
   name: 'VkSelect',
 })
@@ -160,7 +161,9 @@ onMounted(() => {
               }"
               :id="`select-item-${item.value}`"
             >
-              {{ item.lable }}
+              <RenderVNode
+                :v-node="renderLable ? renderLable(item) : item.lable"
+              />
             </li>
           </template>
         </ul>

@@ -1,3 +1,4 @@
+import type { VNode } from 'vue'
 export interface SelectOption {
   lable: string
   value: string
@@ -13,6 +14,7 @@ export interface SelectProps {
   placeholder: string
   disabled?: boolean
   clearable?: boolean // 一键清空（改为可选）
+  renderLable?: RenderLableFunc // 自定义渲染选项标签
 }
 // 用于记录下拉菜单的状态
 export interface SelectState {
@@ -20,6 +22,7 @@ export interface SelectState {
   selectOption: SelectOption | null
   mouseHover: boolean
 }
+export type RenderLableFunc = (e: SelectOption) => VNode
 export interface SelectEmits {
   (e: 'update:modelValue', value: string): void
   (e: 'change', value: string): void
