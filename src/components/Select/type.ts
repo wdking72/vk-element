@@ -12,7 +12,7 @@ export interface SelectProps {
   // 一些基本的表单属性
   placeholder: string
   disabled?: boolean
-  clearable?: boolean // 一键清空
+  clearable?: boolean // 一键清空（改为可选）
 }
 // 用于记录下拉菜单的状态
 export interface SelectState {

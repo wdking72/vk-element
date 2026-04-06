@@ -96,7 +96,14 @@ const showClearIcon = computed(() => {
     states.selectOption
   )
 })
-
+const onClear = () => {
+  states.selectOption = null // 清空selectOption
+  states.inputValue = '' // 清空inputValue
+  emits('update:modelValue', '') // 触发update:modelValue事件
+  emits('change', '') // 触发change事件
+  emits('clear') // 触发clear事件
+}
+const NOOP = () => {} // 阻止默认行为blur
 onMounted(() => {
   // 初始化时，将下拉菜单显示隐藏状态设置为false
   console.log(props.clearable)
@@ -130,6 +137,8 @@ onMounted(() => {
             v-if="showClearIcon"
             icon="circle-xmark"
             class="vk-input__clear"
+            @mousedown.prevent="NOOP"
+            @click="onClear"
           />
           <VkIcon
             v-else

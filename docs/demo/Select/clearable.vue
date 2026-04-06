@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import VkSelect from '@/components/Select/VkSelect.vue'
 const value = ref('')
-const clearable = ref(true)
 const options = ref([
   {
     lable: '选项1',
@@ -20,11 +19,5 @@ const options = ref([
 ])
 </script>
 <template>
-  <VkSelect
-    :clearable="clearable"
-    v-model="value"
-    :options="options"
-    placeholder="请选择"
-  />
-  {{ clearable }}
+  <VkSelect clearable v-model="value" :options="options" placeholder="请选择" />
 </template>
