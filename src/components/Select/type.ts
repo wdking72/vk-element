@@ -24,6 +24,7 @@ export interface SelectState {
   inputValue: string
   selectOption: SelectOption | null
   mouseHover: boolean
+  hightIndex: number // 高亮选项索引
 }
 export interface SelectEmits {
   (e: 'update:modelValue', value: string): void

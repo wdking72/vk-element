@@ -46,6 +46,8 @@ const controlDropdown = (show: boolean) => {
     }
   }
   isDropDownShow.value = show // 更新下拉菜单显示状态
+  states.hightIndex = -1 // 重置高亮选项索引
+  // 触发下拉菜单显示隐藏时触发
   emits('visible-change', show) // 触发下拉菜单显示隐藏时触发
 }
 // 真正处理下拉菜单显示隐藏
@@ -71,6 +73,7 @@ const states = reactive<SelectState>({
   inputValue: initalOption ? initalOption.lable : '',
   selectOption: initalOption,
   mouseHover: false,
+  hightIndex: -1, // 高亮选项索引，默认-1
 })
 // 点击选项的行为
 const itemSelect = (e: SelectOption) => {
@@ -148,10 +151,59 @@ const generateFilteredOptions = (value: string) => {
       option.lable.includes(value),
     )
   }
+  states.hightIndex = -1 // 重置高亮选项索引
 }
 // 筛选选项
 const onFilter = () => {
   generateFilteredOptions(states.inputValue)
+}
+
+// 减半操作select
+const handleKeyDown = (e: KeyboardEvent) => {
+  switch (e.key) {
+    case 'Enter':
+      if (!isDropDownShow.value) {
+        controlDropdown(true)
+      } else {
+        const selectedOption = filteredOptions.value[states.hightIndex]
+        if (states.hightIndex > -1 && selectedOption) {
+          itemSelect(selectedOption)
+        } else {
+          controlDropdown(false)
+        }
+      }
+      break
+    case 'Escape':
+      if (isDropDownShow.value) {
+        controlDropdown(false)
+      }
+      break
+    case 'ArrowUp':
+      e.preventDefault() // 阻止scroll的默认行为
+      if (filteredOptions.value.length > 0) {
+        if (states.hightIndex === -1 || states.hightIndex === 0) {
+          states.hightIndex = filteredOptions.value.length - 1
+        } else {
+          states.hightIndex--
+        }
+      }
+      break
+    case 'ArrowDown':
+      e.preventDefault() // 阻止scroll的默认行为
+      if (filteredOptions.value.length > 0) {
+        if (
+          states.hightIndex === -1 ||
+          states.hightIndex === filteredOptions.value.length - 1
+        ) {
+          states.hightIndex = 0
+        } else {
+          states.hightIndex++
+        }
+      }
+      break
+    default:
+      break
+  }
 }
 </script>
 
@@ -177,6 +229,7 @@ const onFilter = () => {
         :placeholder="filterPlaceholder"
         :readonly="!filterable || !isDropDownShow"
         @input="onFilter"
+        @keydown="handleKeyDown"
       >
         <template #suffix>
           <VkIcon
@@ -203,6 +256,7 @@ const onFilter = () => {
               :class="{
                 'is-disabled': item.disabled,
                 'is-selected': states.selectOption?.value === item.value,
+                'is-hightlighted': states.hightIndex === index,
               }"
               :id="`select-item-${item.value}`"
             >
