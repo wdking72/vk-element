@@ -66,7 +66,15 @@ const findOption = (value: string) => {
   return option ? option : null // 如果找到匹配项，返回匹配项；否则返回null
 }
 const initalOption = findOption(props.modelValue) // 查找匹配项
-
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    const option = findOption(newVal)
+    if (option) {
+      states.inputValue = option.lable // 更新inputValue
+    }
+  },
+)
 // 记录下拉菜单的状态
 const states = reactive<SelectState>({
   // 如果找到匹配项，将匹配项的label赋值给inputValue ，否则将空字符串赋值给inputValue
