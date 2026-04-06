@@ -23,3 +23,8 @@ description: Select 组件的文档
 
 设置`renderLable`属性为一个函数，即可自定义渲染选项标签
 <preview path="../demo/Select/customRender.vue" title="自定义渲染选项标签" description="Select 自定义渲染选项标签"></preview>
+
+## 可筛选选项
+
+设置`filterable`属性为true，即可显示筛选图标
+<preview path="../demo/Select/filterable.vue" title="可筛选选项" description="Select 可筛选选项"></preview>

@@ -32,8 +32,6 @@ const renderLable = (options: SelectOption) => {
     placeholder="请选择"
     :render-lable="renderLable"
   />
-
-  {{ value }}
 </template>
 
 <style>

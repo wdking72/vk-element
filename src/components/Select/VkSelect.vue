@@ -12,6 +12,7 @@ import type { TooltipExpose } from '../Tooltip/type'
 import VkInput from '../Input/VkInput.vue'
 import VkTooltip from '../Tooltip/VkTooltip.vue'
 import RenderVNode from '../common/RenderVNode'
+import { isFunction } from 'lodash-es'
 defineOptions({
   name: 'VkSelect',
 })
@@ -20,11 +21,29 @@ const emits = defineEmits<SelectEmits>()
 const inputRef = ref<InputInstance>() // 获取input实例
 const tooltipRef = ref<TooltipExpose>() // 获取tooltip实例
 const isDropDownShow = ref(false) // 下拉菜单是否显示
+// 筛选选项的占位符
+const filterPlaceholder = computed(() => {
+  return props.filterable && states.selectOption && isDropDownShow.value
+    ? states.selectOption.lable
+    : props.placeholder
+})
 const controlDropdown = (show: boolean) => {
   if (show) {
+    // 如果是可筛选选项，且有选中项，清空输入值
+    if (props.filterable && states.selectOption) {
+      states.inputValue = '' // 清空输入值
+    }
+    // 进行一次默认选项的生成
+    if (props.filterable) {
+      generateFilteredOptions(states.inputValue)
+    }
     tooltipRef.value?.open() // 打开下拉菜单
   } else {
     tooltipRef.value?.close() // 关闭下拉菜单
+    // blur时，将选中项的label赋值给inputValue
+    if (props.filterable) {
+      states.inputValue = states.selectOption ? states.selectOption.lable : ''
+    }
   }
   isDropDownShow.value = show // 更新下拉菜单显示状态
   emits('visible-change', show) // 触发下拉菜单显示隐藏时触发
@@ -109,6 +128,31 @@ onMounted(() => {
   // 初始化时，将下拉菜单显示隐藏状态设置为false
   console.log(props.clearable)
 })
+
+// 筛选功能
+const filteredOptions = ref(props.options) // 筛选后的选项列表，响应式
+watch(
+  () => props.options,
+  (newOptions) => {
+    filteredOptions.value = newOptions
+  },
+)
+// 产生过滤后数组的方法
+const generateFilteredOptions = (value: string) => {
+  if (!props.filterable) return // 如果不支持筛选，直接返回所有选项
+  if (props.filterMethod && isFunction(props.filterMethod)) {
+    // 支持自定义，而且传入的是函数
+    filteredOptions.value = props.filterMethod(value)
+  } else {
+    filteredOptions.value = props.options.filter((option) =>
+      option.lable.includes(value),
+    )
+  }
+}
+// 筛选选项
+const onFilter = () => {
+  generateFilteredOptions(states.inputValue)
+}
 </script>
 
 <template>
@@ -130,8 +174,9 @@ onMounted(() => {
         ref="inputRef"
         v-model="states.inputValue"
         :disabled="disabled"
-        :placeholder="placeholder"
-        readonly
+        :placeholder="filterPlaceholder"
+        :readonly="!filterable || !isDropDownShow"
+        @input="onFilter"
       >
         <template #suffix>
           <VkIcon
@@ -151,7 +196,7 @@ onMounted(() => {
       </VkInput>
       <template #content>
         <ul class="vk-select__menu">
-          <template v-for="(item, index) in options" :key="index">
+          <template v-for="(item, index) in filteredOptions" :key="index">
             <li
               @click.stop="itemSelect(item)"
               class="vk-select__menu-item"
