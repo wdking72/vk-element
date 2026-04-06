@@ -50,6 +50,7 @@ const states = reactive<SelectState>({
   // 如果找到匹配项，将匹配项的label赋值给inputValue ，否则将空字符串赋值给inputValue
   inputValue: initalOption ? initalOption.lable : '',
   selectOption: initalOption,
+  mouseHover: false,
 })
 // 点击选项的行为
 const itemSelect = (e: SelectOption) => {
@@ -84,6 +85,22 @@ const popperOptions: any = {
     },
   ],
 }
+// 一键清空
+const showClearIcon = computed(() => {
+  // hover状态，props.clearable为true时，显示一键清空图标
+  // 必须有选过选项， Input框不能为空字符串
+  return (
+    states.mouseHover &&
+    props.clearable &&
+    states.inputValue !== '' &&
+    states.selectOption
+  )
+})
+
+onMounted(() => {
+  // 初始化时，将下拉菜单显示隐藏状态设置为false
+  console.log(props.clearable)
+})
 </script>
 
 <template>
@@ -91,6 +108,8 @@ const popperOptions: any = {
     class="vk-select"
     :class="{ 'is-disabled': disabled }"
     @click="toggleDropdown"
+    @mouseenter="states.mouseHover = true"
+    @mouseleave="states.mouseHover = false"
   >
     <VkTooltip
       :popper-options="popperOptions"
@@ -108,6 +127,12 @@ const popperOptions: any = {
       >
         <template #suffix>
           <VkIcon
+            v-if="showClearIcon"
+            icon="circle-xmark"
+            class="vk-input__clear"
+          />
+          <VkIcon
+            v-else
             icon="angle-down"
             class="header-angle"
             :class="{ 'is-active': isDropDownShow }"

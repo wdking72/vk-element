@@ -12,3 +12,9 @@ description: Select 组件的文档
 适用广阔的基础单选 v-model 的值为当前的 option 的 value 属性值
 
 <preview path="../demo/Select/basic.vue" title="基础选择器" description="Select 基础选择器"></preview>
+
+## 一键清空
+
+当用户点击选择器时，显示一键清空图标，点击图标可以清空选择器的值
+设置`clearable`属性为true，即可显示一键清空图标
+<preview path="../demo/Select/clearable.vue" title="一键清空" description="Select 一键清空"></preview>
