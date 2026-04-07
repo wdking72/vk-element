@@ -44,6 +44,7 @@ export default defineConfig({
           { text: 'Input 输入框组件', link: '/components/input.md' },
           { text: 'Switch 开关组件', link: '/components/switch.md' },
           { text: 'Select 下拉菜单组件', link: '/components/select.md' },
+          { text: 'Form 表单组件', link: '/components/form.md' },
         ],
       },
     ],

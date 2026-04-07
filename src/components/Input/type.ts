@@ -1,6 +1,6 @@
 export interface InputProps {
   type?: string
-  modelValue: string
+  modelValue?: string
   size?: 'large' | 'small'
   disabled?: boolean // 是否禁用
   clearable?: boolean // 一键清空
