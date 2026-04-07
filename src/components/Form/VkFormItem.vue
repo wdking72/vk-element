@@ -3,6 +3,7 @@ import { computed, inject } from 'vue'
 import type { VkFormItemProps } from './type'
 import { formContextKey } from './type'
 import { isNil } from 'lodash-es'
+import Schema from 'async-validator'
 const props = defineProps<VkFormItemProps>()
 
 // 拿到传递在的值
@@ -24,6 +25,24 @@ const itemRules = computed(() => {
     return []
   }
 })
+
+// 校验
+const validate = () => {
+  const modelName = props.prop
+  if (modelName) {
+    const validator = new Schema({
+      [modelName]: itemRules.value,
+    })
+    validator
+      .validate({ [modelName]: innerValue.value })
+      .then(() => {
+        console.log('校验成功')
+      })
+      .catch((err) => {
+        console.log('校验失败', err.errors)
+      })
+  }
+}
 </script>
 
 <template>
@@ -38,5 +57,6 @@ const itemRules = computed(() => {
       <slot></slot>
     </div>
     {{ innerValue }} - {{ itemRules }}
+    <button @click.prevent="validate">校验</button>
   </div>
 </template>

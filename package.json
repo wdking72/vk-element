@@ -25,6 +25,7 @@
     "@vitepress-demo-preview/component": "^2.6.2",
     "@vitepress-demo-preview/plugin": "^1.4.1",
     "@vue/test-utils": "^2.4.6",
+    "async-validator": "^4.2.5",
     "lodash-es": "^4.17.23",
     "vitest": "^4.1.2",
     "vue": "^3.5.30"
