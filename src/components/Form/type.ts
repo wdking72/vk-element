@@ -21,8 +21,14 @@ export interface FormProps {
   rules: Record<string, any[]>
 }
 
-export interface FormContext extends FormProps {}
+export interface FormContext extends FormProps {
+  // 添加校验项
+  addField: (field: FormItemContext) => void
+  // 移除校验项
+  removeField: (field: FormItemContext) => void
+}
 export interface FormItemContext {
+  prop: string // 传递校验项
   validate: (trigger?: string) => any
 }
 
@@ -33,5 +39,9 @@ export const formItemContextKey: InjectionKey<FormItemContext> =
 
 export interface FormValidateFailure {
   errors: ValidateError[] | null
-  faileds: ValidateFieldsError[]
+  fields: ValidateFieldsError
+}
+
+export interface FormInstance {
+  validate: () => Promise<any>
 }

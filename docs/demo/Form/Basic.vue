@@ -1,9 +1,19 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import VkForm from '@/components/Form/VkForm.vue'
 import VkFormItem from '@/components/Form/VkFormItem.vue'
 import VkInput from '@/components/Input/VkInput.vue'
 import VkButton from '@/components/Button/VkButton.vue'
+
+const formRef = ref()
+const submit = async () => {
+  try {
+    await formRef.value?.validate()
+    console.log('校验成功')
+  } catch (e) {
+    console.log('校验失败', e,)
+  }
+}
 
 const model = reactive({
   email: '',
@@ -20,7 +30,7 @@ const rules = reactive({
 
 <template>
   <div>
-    <VkForm :model="model" :rules="rules" >
+    <VkForm ref="formRef" :model="model" :rules="rules" >
       <VkFormItem label="邮箱" prop="email">
         <template #label="{ label }">
           <VkButton>{{ label }}</VkButton>
@@ -32,11 +42,11 @@ const rules = reactive({
       </VkFormItem>
       <VkFormItem label="测试" prop="test">
         <template #default="{ validate }">
-          <input type="text" @blur="() => validate()" >
+          <input v-model="model.test" type="text" @blur="() => validate()" >
         </template>
       </VkFormItem>
       <div>
-        <VkButton type="primary">登录</VkButton>
+        <VkButton type="primary" @click.prevent="submit">登录</VkButton>
         <VkButton>重置</VkButton>
       </div>
     </VkForm>

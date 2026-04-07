@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, inject, reactive, provide } from 'vue'
+import {
+  computed,
+  inject,
+  reactive,
+  provide,
+  onMounted,
+  onUnmounted,
+} from 'vue'
 import type {
   VkFormItemProps,
   FormValidateFailure,
@@ -64,7 +71,7 @@ const validate = (trigger?: string) => {
     })
     // 校验loading状态
     validateStatus.loading = true
-    validator
+    return validator
       .validate({ [modelName]: innerValue.value })
       .then(() => {
         validateStatus.status = 'success' // 表示校验成功
@@ -74,7 +81,7 @@ const validate = (trigger?: string) => {
         validateStatus.status = 'error' // 表示校验失败
         validateStatus.errorMsg =
           errors && errors.length > 0 ? errors[0]?.message || '' : ''
-        console.log('校验失败', e.errors)
+        return Promise.reject(e)
       })
       .finally(() => {
         validateStatus.loading = false
@@ -84,9 +91,19 @@ const validate = (trigger?: string) => {
 
 // 传递validate
 const context: FormItemContext = {
+  prop: props.prop || '', // 传递校验项
   validate,
 }
 provide(formItemContextKey, context)
+
+onMounted(() => {
+  if (props.prop) {
+    formContext?.addField(context)
+  }
+})
+onUnmounted(() => {
+  formContext?.removeField(context)
+})
 </script>
 
 <template>
