@@ -38,12 +38,29 @@ const validateStatus = reactive({
   loading: false, // 校验loading状态
 })
 
+// 获取传入的trigger
+const getTriggeredRules = (trigger?: string) => {
+  const rules = itemRules.value
+  if (rules) {
+    return rules.filter((rule) => {
+      if (!rule.trigger || !trigger) return true
+      return rule.trigger && rule.trigger === trigger
+    })
+  } else {
+    return []
+  }
+}
+
 // 校验函数
-const validate = () => {
+const validate = (trigger?: string) => {
   const modelName = props.prop
+  const triggeredRules = getTriggeredRules(trigger)
+  if (triggeredRules.length === 0) {
+    return true
+  }
   if (modelName) {
     const validator = new Schema({
-      [modelName]: itemRules.value || [],
+      [modelName]: triggeredRules,
     })
     // 校验loading状态
     validateStatus.loading = true
@@ -98,6 +115,5 @@ provide(formItemContextKey, context)
       </div>
     </div>
     {{ innerValue }} - {{ itemRules }}
-    <button @click.prevent="validate">校验</button>
   </div>
 </template>

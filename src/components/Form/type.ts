@@ -10,16 +10,20 @@ export interface VkFormItemProps {
   prop?: string
 }
 //表单校验规则的类型
-// export type FormRules = Record<string, RuleItem[]>
+// export interface FormItemRule extends RuleItem {
+//   trigger?: string
+// }
+// export type FormRules = Record<string, FormItemRule[]>
 
 export interface FormProps {
   model: Record<string, any>
+  // rules: FormRules
   rules: Record<string, any[]>
 }
 
 export interface FormContext extends FormProps {}
 export interface FormItemContext {
-  validate: () => any
+  validate: (trigger?: string) => any
 }
 
 export const formContextKey: InjectionKey<FormContext> =

@@ -7,8 +7,8 @@ import VkIcon from '../Icon/VkIcon.vue'
 import { formItemContextKey } from '../Form/type'
 
 const formItemContext = inject(formItemContextKey)
-const runValidation = () => {
-  formItemContext?.validate()
+const runValidation = (trigger?: string) => {
+  formItemContext?.validate(trigger)
 }
 
 defineOptions({
@@ -52,9 +52,11 @@ const keepFocus = async () => {
 const handleInput = () => {
   emits('update:modelValue', innerValue.value)
   emits('input', innerValue.value)
+  runValidation('input')
 }
 const handleChange = () => {
   emits('change', innerValue.value)
+  runValidation('change')
 }
 // 处理是否获得焦点
 const handleFocus = (e: FocusEvent) => {
@@ -64,7 +66,7 @@ const handleFocus = (e: FocusEvent) => {
 const handleBlur = (e: FocusEvent) => {
   isFocused.value = false
   emits('blur', e)
-  runValidation()
+  runValidation('blur')
 }
 const NOOP = () => {} // 空函数，给阻止默认行为占位
 

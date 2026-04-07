@@ -12,7 +12,7 @@ const model = reactive({
 })
 
 const rules = reactive({
-  email: [{ type: 'email', required: true, trigger: 'blur' }],
+  email: [{ type: 'email', required: true, trigger: 'blur' },{ type: 'string', required: true, trigger: 'input' }],
   password: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
   test: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
 })
@@ -32,7 +32,7 @@ const rules = reactive({
       </VkFormItem>
       <VkFormItem label="测试" prop="test">
         <template #default="{ validate }">
-          <input type="text" @blur="validate" >
+          <input type="text" @blur="() => validate()" >
         </template>
       </VkFormItem>
       <div>

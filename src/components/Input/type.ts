@@ -13,12 +13,13 @@ export interface InputProps {
 }
 export interface InputEmits {
   (e: 'update:modelValue', value: string): void
-  // input是只要值改变就会触发
-  (e: 'input', value: string): void
+  (e: 'blur', value: FocusEvent): void // 失去焦点时触发
+  (e: 'focus', value: FocusEvent): void // 获得焦点时触发
   // change是当输入框失去焦点时触发
   (e: 'change', value: string): void
-  (e: 'focus', value: FocusEvent): void // 获得焦点时触发
-  (e: 'blur', value: FocusEvent): void // 失去焦点时触发
+  // input是只要值改变就会触发
+  (e: 'input', value: string): void
+
   (e: 'clear'): void //自定义事件
 }
 export interface InputInstance {
