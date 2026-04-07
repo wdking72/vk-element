@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
+import { inject } from 'vue'
 import { ref, watch, computed, useAttrs, nextTick } from 'vue'
 import type { InputEmits, InputProps } from './type'
 import VkIcon from '../Icon/VkIcon.vue'
+import { formItemContextKey } from '../Form/type'
+
+const formItemContext = inject(formItemContextKey)
+const runValidation = () => {
+  formItemContext?.validate()
+}
+
 defineOptions({
   inheritAttrs: false, // 不继承父组件的属性
 })
@@ -15,6 +23,13 @@ const attrs = useAttrs() // 获取父组件的属性
 const inputRef = ref() as Ref<HTMLInputElement>
 // 内部变量
 const innerValue = ref(props.modelValue)
+// 异步更新内部变量
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    innerValue.value = newVal
+  },
+)
 const passwordVisible = ref(false) // 密码是否可见
 const isFocused = ref(false) // 用来指示是否获得焦点
 const showCase = computed(
@@ -49,16 +64,10 @@ const handleFocus = (e: FocusEvent) => {
 const handleBlur = (e: FocusEvent) => {
   isFocused.value = false
   emits('blur', e)
+  runValidation()
 }
 const NOOP = () => {} // 空函数，给阻止默认行为占位
 
-// 异步更新内部变量
-watch(
-  () => props.modelValue,
-  (newVal) => {
-    innerValue.value = newVal
-  },
-)
 // 显示密码的图标
 const showPasswordArea = computed(
   () => !props.disabled && !!innerValue.value && props.showPassword,

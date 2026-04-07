@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { computed, inject, reactive } from 'vue'
-import type { VkFormItemProps, FormValidateFailure } from './type'
-import { formContextKey } from './type'
+import { computed, inject, reactive, provide } from 'vue'
+import type {
+  VkFormItemProps,
+  FormValidateFailure,
+  FormItemContext,
+} from './type'
+import { formItemContextKey, formContextKey } from './type'
 import { isNil } from 'lodash-es'
 import Schema from 'async-validator'
 const props = defineProps<VkFormItemProps>()
@@ -60,6 +64,12 @@ const validate = () => {
       })
   }
 }
+
+// 传递validate
+const context: FormItemContext = {
+  validate,
+}
+provide(formItemContextKey, context)
 </script>
 
 <template>
@@ -78,7 +88,7 @@ const validate = () => {
     </label>
     <!-- 内容 -->
     <div class="vk-form-item__content">
-      <slot></slot>
+      <slot :validate="validate"></slot>
       <!-- 错误信息展示 -->
       <div
         class="vk-form-item__error-msg"

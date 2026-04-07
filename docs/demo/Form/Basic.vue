@@ -8,11 +8,13 @@ import VkButton from '@/components/Button/VkButton.vue'
 const model = reactive({
   email: '',
   password: '',
+  test: '',
 })
 
 const rules = reactive({
   email: [{ type: 'email', required: true, trigger: 'blur' }],
   password: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
+  test: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
 })
 </script>
 
@@ -27,6 +29,11 @@ const rules = reactive({
       </VkFormItem>
       <VkFormItem label="密码" prop="password">
         <VkInput v-model="model.password" type="password" />
+      </VkFormItem>
+      <VkFormItem label="测试" prop="test">
+        <template #default="{ validate }">
+          <input type="text" @blur="validate" >
+        </template>
       </VkFormItem>
       <div>
         <VkButton type="primary">登录</VkButton>
