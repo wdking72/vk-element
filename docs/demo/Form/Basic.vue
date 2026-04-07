@@ -18,7 +18,7 @@ const rules = reactive({
 
 <template>
   <div>
-    <VkForm :model="model" :rules="rules">
+    <VkForm :model="model" :rules="rules" >
       <VkFormItem label="邮箱" prop="email">
         <template #label="{ label }">
           <VkButton>{{ label }}</VkButton>

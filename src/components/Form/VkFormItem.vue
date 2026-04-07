@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
-import type { VkFormItemProps } from './type'
+import { computed, inject, reactive } from 'vue'
+import type { VkFormItemProps, FormValidateFailure } from './type'
 import { formContextKey } from './type'
 import { isNil } from 'lodash-es'
 import Schema from 'async-validator'
@@ -26,27 +26,51 @@ const itemRules = computed(() => {
   }
 })
 
-// 校验
+// 校验功能
+// 记录校验状态
+const validateStatus = reactive({
+  status: 'init', // 校验状态
+  errorMsg: '', // 校验错误信息
+  loading: false, // 校验loading状态
+})
+
+// 校验函数
 const validate = () => {
   const modelName = props.prop
   if (modelName) {
     const validator = new Schema({
-      [modelName]: itemRules.value,
+      [modelName]: itemRules.value || [],
     })
+    // 校验loading状态
+    validateStatus.loading = true
     validator
       .validate({ [modelName]: innerValue.value })
       .then(() => {
-        console.log('校验成功')
+        validateStatus.status = 'success' // 表示校验成功
       })
-      .catch((err) => {
-        console.log('校验失败', err.errors)
+      .catch((e: FormValidateFailure) => {
+        const { errors } = e
+        validateStatus.status = 'error' // 表示校验失败
+        validateStatus.errorMsg =
+          errors && errors.length > 0 ? errors[0]?.message || '' : ''
+        console.log('校验失败', e.errors)
+      })
+      .finally(() => {
+        validateStatus.loading = false
       })
   }
 }
 </script>
 
 <template>
-  <div class="vk-form-item">
+  <div
+    class="vk-form-item"
+    :class="{
+      'is-error': validateStatus.status === 'error',
+      'is-success': validateStatus.status === 'success',
+      'is-loading': validateStatus.loading,
+    }"
+  >
     <!-- 标签内容区域 -->
     <label class="vk-form-item__label">
       <!-- 作用域插槽，将label传递给插槽内容 -->
@@ -55,6 +79,13 @@ const validate = () => {
     <!-- 内容 -->
     <div class="vk-form-item__content">
       <slot></slot>
+      <!-- 错误信息展示 -->
+      <div
+        class="vk-form-item__error-msg"
+        v-if="validateStatus.status === 'error'"
+      >
+        {{ validateStatus.errorMsg }}
+      </div>
     </div>
     {{ innerValue }} - {{ itemRules }}
     <button @click.prevent="validate">校验</button>
