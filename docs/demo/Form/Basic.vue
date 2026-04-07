@@ -1,21 +1,32 @@
 <script setup lang="ts">
+import { reactive } from 'vue'
 import VkForm from '@/components/Form/VkForm.vue'
 import VkFormItem from '@/components/Form/VkFormItem.vue'
 import VkInput from '@/components/Input/VkInput.vue'
 import VkButton from '@/components/Button/VkButton.vue'
+
+const model = reactive({
+  email: '',
+  password: '',
+})
+
+const rules = reactive({
+  email: [{ type: 'string', required: true, trigger: 'blur' }],
+  password: [{ type: 'string', required: true, trigger: 'blur' }],
+})
 </script>
 
 <template>
   <div>
-    <VkForm>
-      <VkFormItem label="用户名">
+    <VkForm :model="model" :rules="rules">
+      <VkFormItem label="邮箱" prop="email">
         <template #label="{ label }">
           <VkButton>{{ label }}</VkButton>
         </template>
-        <VkInput />
+        <VkInput v-model="model.email" />
       </VkFormItem>
-      <VkFormItem label="密码">
-        <VkInput type="password" />
+      <VkFormItem label="密码" prop="password">
+        <VkInput v-model="model.password" type="password" />
       </VkFormItem>
       <div>
         <VkButton type="primary">登录</VkButton>
@@ -23,4 +34,8 @@ import VkButton from '@/components/Button/VkButton.vue'
       </div>
     </VkForm>
   </div>
+  <p>
+    form value
+    <pre>{{ model }}</pre>
+  </p>
 </template>
