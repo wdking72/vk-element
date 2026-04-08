@@ -70,6 +70,5 @@ defineExpose<FormInstance>({
 <template>
   <form class="vk-form">
     <slot></slot>
-    <button @click.prevent="validate">校验所有</button>
   </form>
 </template>

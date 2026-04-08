@@ -20,15 +20,14 @@ const reset = () => {
 }
 
 const model = reactive({
-  email: '231',
-  password: '333',
+  email: '',
+  password: '',
   test: '',
 })
 
 const rules = reactive({
   email: [{ type: 'email', required: true, trigger: 'blur' }],
   password: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
-  test: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
 })
 </script>
 
@@ -36,20 +35,12 @@ const rules = reactive({
   <div>
     <VkForm ref="formRef" :model="model" :rules="rules" >
       <VkFormItem label="邮箱" prop="email">
-        <template #label="{ label }">
-          <VkButton>{{ label }}</VkButton>
-        </template>
         <VkInput v-model="model.email" />
       </VkFormItem>
       <VkFormItem label="密码" prop="password">
         <VkInput v-model="model.password" type="password" />
       </VkFormItem>
-      <VkFormItem label="测试" prop="test">
-        <template #default="{ validate }">
-          <input v-model="model.test" type="text" @blur="() => validate()" >
-        </template>
-      </VkFormItem>
-      <div>
+      <div class="button">
         <VkButton type="primary" @click.prevent="submit">登录</VkButton>
         <VkButton @click.prevent="reset">重置</VkButton>
       </div>
@@ -60,3 +51,9 @@ const rules = reactive({
     <pre>{{ model }}</pre>
   </p>
 </template>
+<style scoped>
+.button {
+  display: flex;
+  justify-content: center;
+}
+</style>

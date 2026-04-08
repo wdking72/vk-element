@@ -46,7 +46,7 @@ const validateStatus = reactive({
 })
 
 // 初始值
-let initalValue = null
+let initalValue: any = null
 
 // 获取传入的trigger
 const getTriggeredRules = (trigger?: string) => {
@@ -103,10 +103,12 @@ const resetField = () => {
   clearValidate()
   const model = formContext?.model
   if (model && props.prop && !isNil(model[props.prop])) {
-    model[props.prop] = initalValue!
+    model[props.prop] = initalValue
   }
 }
-
+const isRequired = computed(() => {
+  return itemRules.value?.some((rule) => rule.required)
+})
 // 传递validate
 const context: FormItemContext = {
   prop: props.prop || '', // 传递校验项
@@ -135,6 +137,7 @@ onUnmounted(() => {
       'is-error': validateStatus.status === 'error',
       'is-success': validateStatus.status === 'success',
       'is-loading': validateStatus.loading,
+      'is-required': isRequired,
     }"
   >
     <!-- 标签内容区域 -->
@@ -153,6 +156,5 @@ onUnmounted(() => {
         {{ validateStatus.errorMsg }}
       </div>
     </div>
-    {{ innerValue }} - {{ itemRules }}
   </div>
 </template>
