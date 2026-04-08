@@ -8,7 +8,9 @@ import { formItemContextKey } from '../Form/type'
 
 const formItemContext = inject(formItemContextKey)
 const runValidation = (trigger?: string) => {
-  formItemContext?.validate(trigger)
+  formItemContext?.validate(trigger).catch((e) => {
+    console.log('校验失败', e.errors)
+  })
 }
 
 defineOptions({

@@ -11,6 +11,8 @@ import type {
   VkFormItemProps,
   FormValidateFailure,
   FormItemContext,
+  ValidateStatusProp,
+  FormItemInstance,
 } from './type'
 import { formItemContextKey, formContextKey } from './type'
 import { isNil } from 'lodash-es'
@@ -39,7 +41,7 @@ const itemRules = computed(() => {
 
 // 校验功能
 // 记录校验状态
-const validateStatus = reactive({
+const validateStatus: ValidateStatusProp = reactive({
   status: 'init', // 校验状态
   errorMsg: '', // 校验错误信息
   loading: false, // 校验loading状态
@@ -62,7 +64,7 @@ const getTriggeredRules = (trigger?: string) => {
 }
 
 // 校验函数
-const validate = (trigger?: string) => {
+const validate = async (trigger?: string) => {
   const modelName = props.prop
   const triggeredRules = getTriggeredRules(trigger)
   if (triggeredRules.length === 0) {
@@ -127,6 +129,13 @@ onMounted(() => {
 })
 onUnmounted(() => {
   formContext?.removeField(context)
+})
+
+defineExpose<FormItemInstance>({
+  validateStatus,
+  validate,
+  resetField,
+  clearValidate,
 })
 </script>
 

@@ -22,12 +22,14 @@ const reset = () => {
 const model = reactive({
   email: '',
   password: '',
-  test: '',
+  confirmPassword: '',
 })
 
 const rules = reactive({
   email: [{ type: 'email', required: true, trigger: 'blur' }],
   password: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
+  confirmPassword: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 },
+   {validator: (rule: any, value: string) => value === model.password, message: '两次密码不一致', trigger: 'blur'}], 
 })
 </script>
 
@@ -39,6 +41,9 @@ const rules = reactive({
       </VkFormItem>
       <VkFormItem label="密码" prop="password">
         <VkInput v-model="model.password" type="password" />
+      </VkFormItem>
+      <VkFormItem label="确认密码" prop="confirmPassword">
+        <VkInput v-model="model.confirmPassword" type="password" />
       </VkFormItem>
       <div class="button">
         <VkButton type="primary" @click.prevent="submit">登录</VkButton>
