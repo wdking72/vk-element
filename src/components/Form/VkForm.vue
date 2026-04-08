@@ -28,14 +28,11 @@ provide(formContextKey, {
 })
 
 const validate = async () => {
-  console.log(fields)
-
   let validationErrors: ValidateFieldsError = {}
   for (const field of fields) {
     try {
       await field.validate('')
     } catch (e) {
-      console.log(e)
       const error = e as FormValidateFailure
       validationErrors = {
         ...validationErrors,
@@ -43,7 +40,6 @@ const validate = async () => {
       }
     }
   }
-  console.log(validationErrors)
 
   // validationErrors 为空，没有错误，校验成功
   if (Object.keys(validationErrors).length === 0) {
@@ -52,9 +48,22 @@ const validate = async () => {
     return Promise.reject(validationErrors)
   }
 }
+
+const resetFields = (key: string[] = []) => {
+  const filterArr =
+    key.length > 0 ? fields.filter((field) => key.includes(field.prop)) : fields
+  filterArr.forEach((field) => field.resetField())
+}
+const clearValidate = (key: string[] = []) => {
+  const filterArr =
+    key.length > 0 ? fields.filter((field) => key.includes(field.prop)) : fields
+  filterArr.forEach((field) => field.clearValidate())
+}
 // 暴露validate方法
 defineExpose<FormInstance>({
   validate,
+  clearValidate,
+  resetFields,
 })
 </script>
 

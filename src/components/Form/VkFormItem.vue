@@ -45,6 +45,9 @@ const validateStatus = reactive({
   loading: false, // 校验loading状态
 })
 
+// 初始值
+let initalValue = null
+
 // 获取传入的trigger
 const getTriggeredRules = (trigger?: string) => {
   const rules = itemRules.value
@@ -89,16 +92,35 @@ const validate = (trigger?: string) => {
   }
 }
 
+// 清除验证状态
+const clearValidate = () => {
+  validateStatus.status = 'init'
+  validateStatus.errorMsg = ''
+  validateStatus.loading = false
+}
+
+const resetField = () => {
+  clearValidate()
+  const model = formContext?.model
+  if (model && props.prop && !isNil(model[props.prop])) {
+    model[props.prop] = initalValue!
+  }
+}
+
 // 传递validate
 const context: FormItemContext = {
   prop: props.prop || '', // 传递校验项
   validate,
+  resetField,
+  clearValidate,
 }
 provide(formItemContextKey, context)
 
 onMounted(() => {
   if (props.prop) {
     formContext?.addField(context)
+    // 传递初始值
+    initalValue = innerValue.value
   }
 })
 onUnmounted(() => {

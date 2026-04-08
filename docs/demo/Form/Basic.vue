@@ -15,14 +15,18 @@ const submit = async () => {
   }
 }
 
+const reset = () => {
+  formRef.value?.resetFields()
+}
+
 const model = reactive({
-  email: '',
-  password: '',
+  email: '231',
+  password: '333',
   test: '',
 })
 
 const rules = reactive({
-  email: [{ type: 'email', required: true, trigger: 'blur' },{ type: 'string', required: true, trigger: 'input' }],
+  email: [{ type: 'email', required: true, trigger: 'blur' }],
   password: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
   test: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5 }],
 })
@@ -47,7 +51,7 @@ const rules = reactive({
       </VkFormItem>
       <div>
         <VkButton type="primary" @click.prevent="submit">登录</VkButton>
-        <VkButton>重置</VkButton>
+        <VkButton @click.prevent="reset">重置</VkButton>
       </div>
     </VkForm>
   </div>
