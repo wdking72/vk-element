@@ -6,6 +6,9 @@ import type { InputEmits, InputProps } from './type'
 import VkIcon from '../Icon/VkIcon.vue'
 import { formItemContextKey } from '../Form/type'
 
+defineOptions({
+  name: 'VkInput',
+})
 const formItemContext = inject(formItemContextKey)
 const runValidation = (trigger?: string) => {
   formItemContext?.validate(trigger).catch((e) => {

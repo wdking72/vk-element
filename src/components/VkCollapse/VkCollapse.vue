@@ -8,6 +8,9 @@ import type {
 } from './types'
 import { collapseContentKey } from './types'
 
+defineOptions({
+  name: 'VkCollapse',
+})
 const props = defineProps<CollapseProp>()
 const emit = defineEmits<CollapseItemEmit>()
 

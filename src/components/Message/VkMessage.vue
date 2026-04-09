@@ -7,6 +7,10 @@ import addEventListener from '../../hooks/useEventListener'
 
 // 渲染VNode的函数
 import RenderVNode from '../common/RenderVNode'
+
+defineOptions({
+  name: 'VkMessage',
+})
 // 设置默认属性
 const props = withDefaults(defineProps<MessageProps>(), {
   duration: 3000,

@@ -4,6 +4,9 @@ import { ref } from 'vue'
 import VkIcon from '../Icon/VkIcon.vue'
 const _ref = ref<HTMLButtonElement>()
 
+defineOptions({
+  name: 'VkButton',
+})
 // 定义默认值
 withDefaults(defineProps<ButtonProps>(), {
   nativeType: 'button',

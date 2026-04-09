@@ -18,7 +18,9 @@ import { formItemContextKey, formContextKey } from './type'
 import { isNil } from 'lodash-es'
 import Schema from 'async-validator'
 const props = defineProps<VkFormItemProps>()
-
+defineOptions({
+  name: 'VkFormItem',
+})
 // 拿到传递在的值
 const formContext = inject(formContextKey)
 

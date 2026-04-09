@@ -4,6 +4,9 @@ import type { CollapseItemProps, CollapseContent } from './types'
 import { collapseContentKey } from './types'
 import VkIcon from '../Icon/VkIcon.vue'
 
+defineOptions({
+  name: 'VkCollapseItem',
+})
 const props = defineProps<CollapseItemProps>()
 const collapseContent = inject<CollapseContent>(collapseContentKey)
 const isActive = computed(() =>

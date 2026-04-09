@@ -4,6 +4,10 @@ import { createPopper } from '@popperjs/core'
 import type { Instance } from '@popperjs/core'
 import type { TooltipProps, TooltipEmits, TooltipExpose } from './type'
 import { debounce } from 'lodash-es'
+
+defineOptions({
+  name: 'VkTooltip',
+})
 let openTimes = 0 // 监控开关次数
 let closeTimes = 0 // 监控开关次数
 const props = withDefaults(defineProps<TooltipProps>(), {

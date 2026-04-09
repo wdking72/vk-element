@@ -11,6 +11,9 @@ import type {
   manualOption,
 } from './type'
 import Tooltip from '../Tooltip/VkTooltip.vue'
+defineOptions({
+  name: 'VkDropDown',
+})
 // 确定props和发射的事件
 const tooltipRef = ref() as Ref<TooltipExpose> // 获取Tooltip实例的引用
 const props = withDefaults(defineProps<DropdownProps>(), {

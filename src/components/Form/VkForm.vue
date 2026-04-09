@@ -20,6 +20,9 @@ const addField: FormContext['addField'] = (field) => {
     fields.push(field)
   }
 }
+defineOptions({
+  name: 'VkForm',
+})
 // 提供formContextKey，将props传递给子组件
 provide(formContextKey, {
   ...props,
