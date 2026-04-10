@@ -8,6 +8,7 @@ import { formItemContextKey } from '../Form/type'
 
 defineOptions({
   name: 'VkInput',
+  inheritAttrs: false, // 不继承父组件的属性
 })
 const formItemContext = inject(formItemContextKey)
 const runValidation = (trigger?: string) => {
@@ -15,10 +16,6 @@ const runValidation = (trigger?: string) => {
     console.log('校验失败', e.errors)
   })
 }
-
-defineOptions({
-  inheritAttrs: false, // 不继承父组件的属性
-})
 const props = withDefaults(defineProps<InputProps>(), {
   type: 'text', // 初始输入框类型
   autocomplete: 'off',

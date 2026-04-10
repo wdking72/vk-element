@@ -1,4 +1,6 @@
 import type { App } from 'vue'
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { fas } from '@fortawesome/free-solid-svg-icons'
 import Button from '@/components/Button'
 import Tooltip from '@/components/Tooltip'
 import Icon from '@/components/Icon'
@@ -12,6 +14,10 @@ import Message, {
 } from '@/components/Message'
 import Collapse, { CollapseItem } from '@/components/VkCollapse'
 import Form, { FormItem } from '@/components/Form'
+
+import '@/style/index.css'
+
+library.add(fas)
 
 const components = [
   Button,
