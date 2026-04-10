@@ -1,8 +1,19 @@
 {
-  "name": "vue-element",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@kingfwd/element",
+  "version": "1.0.0",
+  "description": "Vue3 components library",
   "type": "module",
+  "author": "kingfwd",
+  "license": "MIT",
+  "keywords": [
+    "components",
+    "vue3",
+    "UI"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/king-of-wd/vk-element.git"
+  },
   "files": [
     "dist"
   ],
@@ -38,7 +49,8 @@
     "format": "prettier --write --experimental-cli src/",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.2.0",
