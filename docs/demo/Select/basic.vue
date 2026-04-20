@@ -20,6 +20,4 @@ const options = ref([
 </script>
 <template>
   <VkSelect v-model="value" :options="options" placeholder="请选择" />
-
-  {{ value }}
 </template>

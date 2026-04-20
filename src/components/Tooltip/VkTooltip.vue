@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref, watch, computed } from 'vue'
+import { onUnmounted, nextTick, reactive, ref, watch, computed } from 'vue'
 import { createPopper } from '@popperjs/core'
 import type { Instance } from '@popperjs/core'
 import type { TooltipProps, TooltipEmits, TooltipExpose } from './type'
@@ -8,8 +8,6 @@ import { debounce } from 'lodash-es'
 defineOptions({
   name: 'VkTooltip',
 })
-let openTimes = 0 // 监控开关次数
-let closeTimes = 0 // 监控开关次数
 const props = withDefaults(defineProps<TooltipProps>(), {
   placement: 'bottom',
   trigger: 'hover',
@@ -32,14 +30,17 @@ const popperOptions = computed(() => {
     ...props.popperOptions,
   }
 })
+
 const emit = defineEmits<TooltipEmits>()
 const triggerNode = ref<HTMLElement | null>(null)
 const propperNode = ref<HTMLElement | null>(null)
 let propperInstance: Instance | null = null
 const isOpen = ref(false)
+const isFirstRender = ref(true)
 let event: Record<string, () => void> = reactive({})
 let outerEvent: Record<string, () => void> = reactive({})
 const HTMLref = ref<HTMLElement | undefined>(undefined)
+
 import { useClickOutside } from '@/hooks/useClickOutside'
 useClickOutside(HTMLref, () => {
   if (props.trigger === 'click' && isOpen.value && !props.manual) {
@@ -51,14 +52,11 @@ useClickOutside(HTMLref, () => {
 })
 
 const open = () => {
-  openTimes++
-  console.log('openTimes', openTimes)
   isOpen.value = true
   emit('visible-change', true)
 }
+
 const close = () => {
-  closeTimes++
-  console.log('closeTimes', closeTimes)
   isOpen.value = false
   emit('visible-change', false)
 }
@@ -115,16 +113,27 @@ watch(
 )
 watch(
   () => isOpen.value,
-  (newValue) => {
+  async (newValue) => {
     if (newValue) {
+      await nextTick()
       if (triggerNode.value && propperNode.value) {
-        propperInstance = createPopper(
-          triggerNode.value,
-          propperNode.value,
-          popperOptions.value,
-        )
-      } else {
-        propperInstance?.destroy() // 当触发节点或内容节点不存在时，销毁实例per实例
+        if (isFirstRender.value) {
+          propperInstance = createPopper(
+            triggerNode.value,
+            propperNode.value,
+            popperOptions.value,
+          )
+          isFirstRender.value = false
+        } else {
+          propperInstance?.setOptions(popperOptions.value)
+        }
+        propperNode.value.style.visibility = 'visible'
+        await nextTick()
+        propperInstance?.update()
+      }
+    } else {
+      if (propperNode.value) {
+        propperNode.value.style.visibility = 'hidden'
       }
     }
   },
@@ -144,7 +153,12 @@ defineExpose<TooltipExpose>({
       <slot></slot>
     </div>
     <transition :name="transition">
-      <div v-if="isOpen" class="vk-tooltip__popper" ref="propperNode">
+      <div
+        v-show="isOpen"
+        class="vk-tooltip__popper"
+        ref="propperNode"
+        style="visibility: hidden"
+      >
         <slot name="content">{{ content }} </slot>
         <div id="arrow" data-popper-arrow></div>
       </div>
