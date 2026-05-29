@@ -99,8 +99,6 @@ defineExpose({
         <!-- v-if="props.message"类型收窄 -->
         <slot
           ><RenderVNode :v-node="props.message" v-if="props.message" />
-          {{ height }} {{ bottomOffset }} {{ topOffset }} {{ lastOffset }}
-          {{ offset }}
         </slot>
       </div>
       <!-- @click.stop用于阻止事件冒泡, 如果没有stop, 父级的click事件也会触发 -->
